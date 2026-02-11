@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SympoBus - Student Bus Route Finder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .tagline {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        /* Stats Section */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[type="time"], select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Results Section */
+        .results-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .route-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+
+        .route-card:hover {
+            transform: translateX(5px);
+        }
+
+        .route-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .bus-number {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .district-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .district-coimbatore {
+            background: #4caf50;
+        }
+
+        .district-salem {
+            background: #ff9800;
+        }
+
+        .timing {
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .stops-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stop {
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .accuracy {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .accuracy-score {
+            color: #4caf50;
+            font-weight: 600;
+        }
+
+        .vote-btn {
+            padding: 5px 15px;
+            font-size: 0.9em;
+            border-radius: 20px;
+        }
+
+        /* Admin Section */
+        .admin-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .admin-section.show {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .stops-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .stops-input input {
+            flex: 1;
+        }
+
+        .add-stop-btn {
+            padding: 10px 20px;
+            background: #4caf50;
+        }
+
+        .success-message {
+            background: #4caf50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .route-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚌 SympoBus</h1>
+            <p class="tagline">Find your bus route in seconds - Coimbatore & Salem Districts</p>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="collegeCount">26</div>
+                <div class="stat-label">Colleges Covered</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="routeCount">59</div>
+                <div class="stat-label">Bus Routes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="userCount">2,347</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+        </div>
+
+        <!-- Main Search/Admin Section -->
+        <div class="search-section">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('student')">🔍 Find Routes</button>
+                <button class="tab" onclick="switchTab('admin')">⚙️ Admin Panel</button>
+            </div>
+
+            <!-- Student Search Tab -->
+            <div id="studentTab">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Enter college name or district (e.g., Sona College, Salem Junction, PSG College)">
+                    <button onclick="searchRoutes()">Search</button>
+                </div>
+                <p style="color: #666; font-size: 0.9em;">💡 Try: PSG, Sona College, KIOT, Periyar University, Salem Junction, Kongu, Gandhipuram</p>
+            </div>
+
+            <!-- Admin Tab (Hidden by default) -->
+            <div id="adminTab" style="display: none;">
+                <h2 style="margin-bottom: 20px; color: #333;">Add/Update Bus Route</h2>
+                <form id="adminForm">
+                    <div class="form-group">
+                        <label for="busNumber">Bus Number/Name</label>
+                        <input type="text" id="busNumber" placeholder="e.g., 22A, Peelamedu Express" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="college">College/Destination</label>
+                        <input type="text" id="college" placeholder="e.g., PSG College of Technology" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="district">District</label>
+                        <select id="district" required>
+                            <option value="">Select District</option>
+                            <option value="Coimbatore">Coimbatore</option>
+                            <option value="Salem">Salem</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="departureTime">Departure Time</label>
+                        <input type="time" id="departureTime" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Boarding Points (Add multiple)</label>
+                        <div id="stopsContainer">
+                            <div class="stops-input">
+                                <input type="text" placeholder="e.g., Gandhipuram Bus Stand" class="stop-input">
+                                <button type="button" class="add-stop-btn" onclick="addStop()">+ Add</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit">Save Route</button>
+                </form>
+                <div class="success-message" id="successMessage">
+                    ✅ Route added successfully! Students can now see this route.
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <h2 style="margin-bottom: 20px; color: #333;">Available Routes</h2>
+            <div id="routesList"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===================================
+        // DATABASE - All Bus Routes
+        // ===================================
+        const routesDB = [
+            // Coimbatore - PSG College of Technology
+            {
+                busNumber: "22A",
+                college: "PSG College of Technology",
+                district: "Coimbatore",
+                departureTime: "07:30 AM",
+                stops: ["Gandhipuram", "RS Puram", "Lakshmi Mills", "Peelamedu"],
+                accuracy: 92,
+                votes: { up: 45, down: 4 }
+            },
+            {
+                busNumber: "12B",
+                college: "PSG College of Technology",
+                district: "Coimbatore",
+                departureTime: "08:00 AM",
+                stops: ["Town Hall", "Cross Cut Road", "Sungam", "Peelamedu"],
+                accuracy: 88,
+                votes: { up: 32, down: 5 }
+            },
+            {
+                busNumber: "33C",
+                college: "PSG College of Technology",
+                district: "Coimbatore",
+                departureTime: "07:45 AM",
+                stops: ["Singanallur", "Hopes College", "Saravanampatti", "Peelamedu"],
+                accuracy: 90,
+                votes: { up: 38, down: 3 }
+            },
+            {
+                busNumber: "8D",
+                college: "PSG College of Technology",
+                district: "Coimbatore",
+                departureTime: "08:15 AM",
+                stops: ["Ukkadam", "Race Course", "RS Puram", "Peelamedu"],
+                accuracy: 85,
+                votes: { up: 28, down: 6 }
+            },
+
+            // Coimbatore - CIT
+            {
+                busNumber: "45C",
+                college: "Coimbatore Institute of Technology",
+                district: "Coimbatore",
+                departureTime: "07:45 AM",
+                stops: ["Gandhipuram", "Saibaba Colony", "Vadavalli", "CIT Campus"],
+                accuracy: 95,
+                votes: { up: 58, down: 2 }
+            },
+            {
+                busNumber: "19A",
+                college: "Coimbatore Institute of Technology",
+                district: "Coimbatore",
+                departureTime: "08:00 AM",
+                stops: ["Singanallur", "Pappanaickenpalayam", "Vadavalli"],
+                accuracy: 89,
+                votes: { up: 41, down: 5 }
+            },
+            {
+                busNumber: "67B",
+                college: "Coimbatore Institute of Technology",
+                district: "Coimbatore",
+                departureTime: "07:30 AM",
+                stops: ["Podanur", "Ondipudur", "Thudiyalur", "Vadavalli"],
+                accuracy: 87,
+                votes: { up: 35, down: 6 }
+            },
+
+            // Coimbatore - Kumaraguru
+            {
+                busNumber: "51E",
+                college: "Kumaraguru College of Technology",
+                district: "Coimbatore",
+                departureTime: "07:40 AM",
+                stops: ["Gandhipuram", "Singanallur", "Hopes College", "Saravanampatti"],
+                accuracy: 93,
+                votes: { up: 51, down: 3 }
+            },
+            {
+                busNumber: "23F",
+                college: "Kumaraguru College of Technology",
+                district: "Coimbatore",
+                departureTime: "08:05 AM",
+                stops: ["Town Hall", "Ramnagar", "Kavundampalayam", "Saravanampatti"],
+                accuracy: 88,
+                votes: { up: 36, down: 5 }
+            },
+            {
+                busNumber: "42G",
+                college: "Kumaraguru College of Technology",
+                district: "Coimbatore",
+                departureTime: "07:35 AM",
+                stops: ["RS Puram", "Peelamedu", "Vilankurichi", "Saravanampatti"],
+                accuracy: 90,
+                votes: { up: 44, down: 4 }
+            },
+
+            // Coimbatore - Amrita
+            {
+                busNumber: "55K",
+                college: "Amrita Vishwa Vidyapeetham",
+                district: "Coimbatore",
+                departureTime: "07:25 AM",
+                stops: ["Gandhipuram", "Saibaba Colony", "Vadavalli", "Ettimadai"],
+                accuracy: 94,
+                votes: { up: 55, down: 2 }
+            },
+            {
+                busNumber: "71L",
+                college: "Amrita Vishwa Vidyapeetham",
+                district: "Coimbatore",
+                departureTime: "07:40 AM",
+                stops: ["Podanur", "Kinathukadavu", "Ettimadai"],
+                accuracy: 91,
+                votes: { up: 48, down: 3 }
+            },
+
+            // Coimbatore - Karunya
+            {
+                busNumber: "27P",
+                college: "Karunya Institute of Technology",
+                district: "Coimbatore",
+                departureTime: "07:35 AM",
+                stops: ["Gandhipuram", "Saibaba Colony", "Coimbatore North", "Karunya Nagar"],
+                accuracy: 92,
+                votes: { up: 49, down: 3 }
+            },
+
+            // Salem - Sona College
+            {
+                busNumber: "101S",
+                college: "Sona College of Technology",
+                district: "Salem",
+                departureTime: "07:30 AM",
+                stops: ["Salem New Bus Stand", "Swarnapuri", "Ariyanoor", "Sona Nagar"],
+                accuracy: 93,
+                votes: { up: 52, down: 3 }
+            },
+            {
+                busNumber: "102S",
+                college: "Sona College of Technology",
+                district: "Salem",
+                departureTime: "07:50 AM",
+                stops: ["Salem Junction", "Five Roads", "Fairlands", "Sona Nagar"],
+                accuracy: 90,
+                votes: { up: 45, down: 4 }
+            },
+            {
+                busNumber: "103S",
+                college: "Sona College of Technology",
+                district: "Salem",
+                departureTime: "08:10 AM",
+                stops: ["Omalur", "Mettur Road", "Kondalampatti", "Sona Nagar"],
+                accuracy: 88,
+                votes: { up: 38, down: 5 }
+            },
+
+            // Salem - KIOT
+            {
+                busNumber: "121S",
+                college: "Knowledge Institute of Technology",
+                district: "Salem",
+                departureTime: "07:35 AM",
+                stops: ["Salem New Bus Stand", "Swarnapuri", "Karuppur", "KIOT Campus"],
+                accuracy: 91,
+                votes: { up: 48, down: 4 }
+            },
+            {
+                busNumber: "122S",
+                college: "Knowledge Institute of Technology",
+                district: "Salem",
+                departureTime: "07:55 AM",
+                stops: ["Salem Junction", "Five Roads", "Omalur Road", "KIOT Campus"],
+                accuracy: 89,
+                votes: { up: 41, down: 5 }
+            },
+            {
+                busNumber: "123S",
+                college: "Knowledge Institute of Technology",
+                district: "Salem",
+                departureTime: "08:10 AM",
+                stops: ["Salem Bus Stand", "Anna Stadium", "Karuppur", "KIOT Campus"],
+                accuracy: 87,
+                votes: { up: 36, down: 6 }
+            },
+            {
+                busNumber: "124S",
+                college: "Knowledge Institute of Technology",
+                district: "Salem",
+                departureTime: "07:45 AM",
+                stops: ["Fairlands", "Suramangalam", "Karuppur"],
+                accuracy: 88,
+                votes: { up: 38, down: 5 }
+            },
+
+            // Salem - Periyar University
+            {
+                busNumber: "105S",
+                college: "Periyar University",
+                district: "Salem",
+                departureTime: "08:00 AM",
+                stops: ["Salem Junction", "Five Roads", "Suramangalam", "University Campus"],
+                accuracy: 91,
+                votes: { up: 47, down: 4 }
+            },
+            {
+                busNumber: "106S",
+                college: "Periyar University",
+                district: "Salem",
+                departureTime: "07:45 AM",
+                stops: ["Salem New Bus Stand", "Anna Stadium", "University Campus"],
+                accuracy: 87,
+                votes: { up: 35, down: 6 }
+            },
+
+            // Salem - GCE Salem
+            {
+                busNumber: "107S",
+                college: "Government College of Engineering Salem",
+                district: "Salem",
+                departureTime: "07:35 AM",
+                stops: ["Salem Junction", "Fairlands", "Ammapet", "GCE Campus"],
+                accuracy: 92,
+                votes: { up: 49, down: 3 }
+            },
+            {
+                busNumber: "108S",
+                college: "Government College of Engineering Salem",
+                district: "Salem",
+                departureTime: "08:05 AM",
+                stops: ["Salem Bus Stand", "Hasthampatty", "Ammapet", "GCE Campus"],
+                accuracy: 89,
+                votes: { up: 41, down: 4 }
+            },
+
+            // Salem - Kongu Engineering College
+            {
+                busNumber: "119S",
+                college: "Kongu Engineering College",
+                district: "Salem",
+                departureTime: "06:45 AM",
+                stops: ["Salem Bus Stand", "Bhavani", "Erode", "Perundurai"],
+                accuracy: 92,
+                votes: { up: 51, down: 3 }
+            },
+            {
+                busNumber: "120S",
+                college: "Kongu Engineering College",
+                district: "Salem",
+                departureTime: "07:00 AM",
+                stops: ["Salem Junction", "Namakkal", "Erode", "Perundurai"],
+                accuracy: 89,
+                votes: { up: 42, down: 4 }
+            }
+        ];
+
+        // ===================================
+        // FUNCTIONS
+        // ===================================
+
+        // Switch between Student and Admin tabs
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'student') {
+                document.getElementById('studentTab').style.display = 'block';
+                document.getElementById('adminTab').style.display = 'none';
+                document.getElementById('resultsSection').classList.remove('show');
+                document.querySelectorAll('.tab')[0].classList.add('active');
+            } else {
+                document.getElementById('studentTab').style.display = 'none';
+                document.getElementById('adminTab').style.display = 'block';
+                document.getElementById('resultsSection').classList.remove('show');
+                document.querySelectorAll('.tab')[1].classList.add('active');
+            }
+        }
+
+        // Search for routes
+        function searchRoutes() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (!query) {
+                alert('Please enter a college name or district');
+                return;
+            }
+
+            const results = routesDB.filter(route => 
+                route.college.toLowerCase().includes(query) ||
+                route.stops.some(stop => stop.toLowerCase().includes(query)) ||
+                route.district.toLowerCase().includes(query)
+            );
+
+            displayResults(results, query);
+        }
+
+        // Display search results
+        function displayResults(routes, query) {
+            const resultsSection = document.getElementById('resultsSection');
+            const routesList = document.getElementById('routesList');
+
+            if (routes.length === 0) {
+                routesList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <h3>No routes found for "${query}"</h3>
+                        <p>Try searching for: PSG, Sona College, KIOT, Salem, Coimbatore, or Gandhipuram</p>
+                    </div>
+                `;
+            } else {
+                routesList.innerHTML = routes.map(route => `
+                    <div class="route-card">
+                        <div class="route-header">
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <div class="bus-number">Bus ${route.busNumber}</div>
+                                <span class="district-badge district-${route.district.toLowerCase()}">
+                                    ${route.district}
+                                </span>
+                            </div>
+                            <div class="timing">⏰ ${route.departureTime}</div>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong>📍 ${route.college}</strong>
+                        </div>
+                        <div style="margin-bottom: 10px; color: #666;">
+                            <strong>Stops:</strong>
+                        </div>
+                        <div class="stops-list">
+                            ${route.stops.map(stop => `<span class="stop">${stop}</span>`).join('')}
+                        </div>
+                        <div class="accuracy">
+                            <span class="accuracy-score">✓ ${route.accuracy}% Accurate</span>
+                            <button class="vote-btn" onclick="vote('${route.busNumber}', 'up')">👍 ${route.votes.up}</button>
+                            <button class="vote-btn" onclick="vote('${route.busNumber}', 'down')">👎 ${route.votes.down}</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            resultsSection.classList.add('show');
+        }
+
+        // Vote on route accuracy
+        function vote(busNumber, type) {
+            const route = routesDB.find(r => r.busNumber === busNumber);
+            if (route) {
+                if (type === 'up') {
+                    route.votes.up++;
+                } else {
+                    route.votes.down++;
+                }
+                // Recalculate accuracy
+                const total = route.votes.up + route.votes.down;
+                route.accuracy = Math.round((route.votes.up / total) * 100);
+                
+                // Re-display current results
+                searchRoutes();
+            }
+        }
+
+        // Add more boarding point inputs
+        function addStop() {
+            const stopsContainer = document.getElementById('stopsContainer');
+            const newStopInput = document.createElement('div');
+            newStopInput.className = 'stops-input';
+            newStopInput.innerHTML = `
+                <input type="text" placeholder="e.g., Singanallur" class="stop-input">
+                <button type="button" class="add-stop-btn" onclick="addStop()">+ Add</button>
+            `;
+            stopsContainer.appendChild(newStopInput);
+        }
+
+        // Handle admin form submission
+        document.getElementById('adminForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const busNumber = document.getElementById('busNumber').value;
+            const college = document.getElementById('college').value;
+            const district = document.getElementById('district').value;
+            const departureTime = document.getElementById('departureTime').value;
+            
+            const stopInputs = document.querySelectorAll('.stop-input');
+            const stops = Array.from(stopInputs)
+                .map(input => input.value)
+                .filter(val => val.trim() !== '');
+
+            if (stops.length === 0) {
+                alert('Please add at least one boarding point');
+                return;
+            }
+
+            // Convert 24hr to 12hr format
+            const [hours, minutes] = departureTime.split(':');
+            const hour = parseInt(hours);
+            const period = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour % 12 || 12;
+            const formattedTime = `${displayHour}:${minutes} ${period}`;
+
+            // Add to database
+            routesDB.push({
+                busNumber,
+                college,
+                district,
+                departureTime: formattedTime,
+                stops,
+                accuracy: 100,
+                votes: { up: 0, down: 0 }
+            });
+
+            // Update stats
+            document.getElementById('routeCount').textContent = routesDB.length;
+
+            // Show success message
+            const successMessage = document.getElementById('successMessage');
+            successMessage.classList.add('show');
+            
+            // Reset form
+            document.getElementById('adminForm').reset();
+            document.getElementById('stopsContainer').innerHTML = `
+                <div class="stops-input">
+                    <input type="text" placeholder="e.g., Gandhipuram Bus Stand" class="stop-input">
+                    <button type="button" class="add-stop-btn" onclick="addStop()">+ Add</button>
+                </div>
+            `;
+
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3000);
+        });
+
+        // Enable Enter key for search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchRoutes();
+            }
+        });
+    </script>
+</body>
+</html>
